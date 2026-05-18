@@ -47,7 +47,8 @@
       const width = 86;
       const height = 38;
       const chars = ".,-~:;=!*#$@";
-      const tilt = 1.05;
+      const tilt = 0.34;
+      const roll = 0.46;
 
       let spin = 0;
 
@@ -58,26 +59,32 @@
         const sinSpin = Math.sin(spin);
         const cosTilt = Math.cos(tilt);
         const sinTilt = Math.sin(tilt);
+        const cosRoll = Math.cos(roll);
+        const sinRoll = Math.sin(roll);
 
-        for (let radius = 1.65; radius <= 3.15; radius += 0.075) {
-          for (let theta = 0; theta < Math.PI * 2; theta += 0.018) {
+        for (let radius = 1.85; radius <= 3.25; radius += 0.07) {
+          for (let theta = 0; theta < Math.PI * 2; theta += 0.016) {
             const localX = radius * Math.cos(theta);
             const localZ = radius * Math.sin(theta);
 
             const spunX = localX * cosSpin - localZ * sinSpin;
             const spunZ = localX * sinSpin + localZ * cosSpin;
 
-            const x = spunX;
-            const y = -spunZ * sinTilt;
+            const tiltedX = spunX;
+            const tiltedY = -spunZ * sinTilt;
+            const x = tiltedX * cosRoll - tiltedY * sinRoll;
+            const y = tiltedX * sinRoll + tiltedY * cosRoll;
             const z = 7 + spunZ * cosTilt;
             const inverseZ = 1 / z;
 
-            const xp = Math.floor(width / 2 + 58 * inverseZ * x);
-            const yp = Math.floor(height / 2 - 31 * inverseZ * y);
+            const xp = Math.floor(width / 2 + 72 * inverseZ * x);
+            const yp = Math.floor(height / 2 - 42 * inverseZ * y);
             const index = xp + width * yp;
-            const radialShade = (radius - 1.65) / (3.15 - 1.65);
-            const depthShade = 0.5 + 0.5 * Math.sin(theta + spin);
-            const luminance = radialShade * 0.35 + depthShade * 0.65;
+            const radialShade = (radius - 1.85) / (3.25 - 1.85);
+            const depthShade = 0.5 + 0.5 * (spunZ / radius);
+            const sweepShade = 0.5 + 0.5 * Math.sin(theta + spin * 2.5);
+            const luminance =
+              radialShade * 0.25 + depthShade * 0.45 + sweepShade * 0.3;
 
             if (
               yp >= 0 &&
