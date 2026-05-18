@@ -3,383 +3,81 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ASCII Donut</title>
+    <title>ASCII Ring</title>
     <style>
-      :root {
-        color-scheme: dark;
-        --bg: #0a0d0f;
-        --panel: #11161a;
-        --panel-strong: #171f24;
-        --text: #eef5f2;
-        --muted: #9aa8a3;
-        --line: #29343a;
-        --green: #7dffb2;
-        --amber: #ffc857;
-        --cyan: #76d7ff;
-      }
-
       * {
         box-sizing: border-box;
       }
 
+      html,
       body {
         margin: 0;
-        min-height: 100vh;
-        background:
-          linear-gradient(135deg, rgba(125, 255, 178, 0.05), transparent 36%),
-          linear-gradient(315deg, rgba(255, 200, 87, 0.04), transparent 40%),
-          var(--bg);
-        color: var(--text);
-        font-family:
-          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-          "Segoe UI", sans-serif;
-      }
-
-      main {
-        display: grid;
-        min-height: 100vh;
-        grid-template-rows: auto 1fr auto;
-      }
-
-      header,
-      footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 18px clamp(16px, 4vw, 44px);
-        border-color: var(--line);
-      }
-
-      header {
-        border-bottom: 1px solid var(--line);
-      }
-
-      footer {
-        border-top: 1px solid var(--line);
-        color: var(--muted);
-        font-size: 13px;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(22px, 4vw, 36px);
-        font-weight: 750;
-        letter-spacing: 0;
-      }
-
-      .status {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        color: var(--muted);
-        font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-          "Liberation Mono", monospace;
-        white-space: nowrap;
-      }
-
-      .status::before {
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--green);
-        box-shadow: 0 0 18px rgba(125, 255, 178, 0.85);
-        content: "";
-      }
-
-      .stage {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
-        gap: clamp(16px, 3vw, 28px);
-        align-items: stretch;
-        padding: clamp(16px, 4vw, 44px);
-      }
-
-      .terminal {
-        display: grid;
-        min-height: 520px;
+        min-height: 100%;
         overflow: hidden;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background:
-          repeating-linear-gradient(
-            to bottom,
-            rgba(255, 255, 255, 0.035),
-            rgba(255, 255, 255, 0.035) 1px,
-            transparent 1px,
-            transparent 6px
-          ),
-          #050707;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+        background: #000;
       }
 
-      .terminal-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 38px;
-        padding: 0 14px;
-        border-bottom: 1px solid #1f2a2e;
-        background: #0d1113;
-      }
-
-      .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-
-      .dot.red {
-        background: #ff5f57;
-      }
-
-      .dot.yellow {
-        background: #ffbd2e;
-      }
-
-      .dot.green {
-        background: #28c840;
-      }
-
-      .terminal-title {
-        margin-left: 8px;
-        color: var(--muted);
-        font: 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-          "Liberation Mono", monospace;
-      }
-
-      .ascii-wrap {
+      body {
         display: grid;
         place-items: center;
-        min-width: 0;
-        padding: clamp(12px, 2vw, 24px);
       }
 
       #ascii {
-        width: min(100%, 94ch);
-        min-height: 34em;
         margin: 0;
-        color: var(--green);
-        text-shadow: 0 0 9px rgba(125, 255, 178, 0.55);
+        color: #fff;
         font:
-          11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          12px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
           "Liberation Mono", monospace;
         letter-spacing: 0;
         white-space: pre;
       }
 
-      aside {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-width: 0;
-      }
-
-      .panel {
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--panel);
-      }
-
-      .panel h2 {
-        margin: 0;
-        padding: 14px 16px;
-        border-bottom: 1px solid var(--line);
-        font-size: 14px;
-        letter-spacing: 0;
-      }
-
-      .controls {
-        display: grid;
-        gap: 16px;
-        padding: 16px;
-      }
-
-      label {
-        display: grid;
-        gap: 8px;
-        color: var(--muted);
-        font-size: 13px;
-      }
-
-      input[type="range"] {
-        width: 100%;
-        accent-color: var(--green);
-      }
-
-      .button-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-
-      button {
-        min-height: 38px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--panel-strong);
-        color: var(--text);
-        cursor: pointer;
-        font-weight: 650;
-      }
-
-      button:hover,
-      button:focus-visible {
-        border-color: var(--green);
-        outline: none;
-      }
-
-      .notes {
-        padding: 16px;
-        color: var(--muted);
-        font-size: 14px;
-        line-height: 1.55;
-      }
-
-      .formula {
-        color: var(--cyan);
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-          "Liberation Mono", monospace;
-        font-size: 13px;
-      }
-
-      @media (max-width: 840px) {
-        header,
-        footer {
-          align-items: flex-start;
-          flex-direction: column;
-        }
-
-        .stage {
-          grid-template-columns: 1fr;
-        }
-
-        .terminal {
-          min-height: 430px;
-        }
-
+      @media (max-width: 720px) {
         #ascii {
-          min-height: 30em;
-          font-size: 8px;
+          font-size: 7px;
         }
       }
     </style>
   </head>
   <body>
-    <main>
-      <header>
-        <h1>ASCII Donut</h1>
-        <div class="status" id="status">rendering at 0 fps</div>
-      </header>
-
-      <section class="stage" aria-label="Animated ASCII art demo">
-        <div class="terminal">
-          <div class="terminal-bar">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-            <span class="terminal-title">donut.js</span>
-          </div>
-          <div class="ascii-wrap">
-            <pre id="ascii" aria-label="Spinning ASCII donut"></pre>
-          </div>
-        </div>
-
-        <aside>
-          <section class="panel" aria-label="Animation controls">
-            <h2>Controls</h2>
-            <div class="controls">
-              <label>
-                Speed
-                <input id="speed" type="range" min="0" max="100" value="48" />
-              </label>
-              <label>
-                Density
-                <input id="density" type="range" min="0" max="100" value="62" />
-              </label>
-              <div class="button-row">
-                <button id="pause" type="button">Pause</button>
-                <button id="reset" type="button">Reset</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel" aria-label="How the effect works">
-            <h2>What You Are Seeing</h2>
-            <div class="notes">
-              A torus is sampled in 3D, rotated every frame, projected onto a
-              character grid, and shaded with a luminance ramp:
-              <span class="formula">.,-~:;=!*#$@</span>
-            </div>
-          </section>
-        </aside>
-      </section>
-
-      <footer>
-        <span>Plain HTML, CSS, and JavaScript.</span>
-        <span>Resize the window to see the terminal adapt.</span>
-      </footer>
-    </main>
+    <pre id="ascii" aria-label="Spinning ASCII ring"></pre>
 
     <script>
       const output = document.querySelector("#ascii");
-      const status = document.querySelector("#status");
-      const speed = document.querySelector("#speed");
-      const density = document.querySelector("#density");
-      const pause = document.querySelector("#pause");
-      const reset = document.querySelector("#reset");
-
       const width = 86;
       const height = 38;
       const chars = ".,-~:;=!*#$@";
+      const tilt = 1.05;
 
-      let angleA = 0;
-      let angleB = 0;
-      let paused = false;
-      let frames = 0;
-      let lastFpsAt = performance.now();
+      let spin = 0;
 
       function renderFrame() {
         const zBuffer = Array(width * height).fill(0);
         const buffer = Array(width * height).fill(" ");
-        const densityValue = Number(density.value) / 100;
-        const thetaStep = 0.07 - densityValue * 0.035;
-        const phiStep = 0.02 + densityValue * 0.01;
+        const cosSpin = Math.cos(spin);
+        const sinSpin = Math.sin(spin);
+        const cosTilt = Math.cos(tilt);
+        const sinTilt = Math.sin(tilt);
 
-        const cosA = Math.cos(angleA);
-        const sinA = Math.sin(angleA);
-        const cosB = Math.cos(angleB);
-        const sinB = Math.sin(angleB);
+        for (let radius = 1.65; radius <= 3.15; radius += 0.075) {
+          for (let theta = 0; theta < Math.PI * 2; theta += 0.018) {
+            const localX = radius * Math.cos(theta);
+            const localZ = radius * Math.sin(theta);
 
-        for (let theta = 0; theta < Math.PI * 2; theta += thetaStep) {
-          const costheta = Math.cos(theta);
-          const sintheta = Math.sin(theta);
+            const spunX = localX * cosSpin - localZ * sinSpin;
+            const spunZ = localX * sinSpin + localZ * cosSpin;
 
-          for (let phi = 0; phi < Math.PI * 2; phi += phiStep) {
-            const cosphi = Math.cos(phi);
-            const sinphi = Math.sin(phi);
-            const circleX = 2 + costheta;
-            const circleY = sintheta;
-
-            const x =
-              circleX * (cosB * cosphi + sinA * sinB * sinphi) -
-              circleY * cosA * sinB;
-            const y =
-              circleX * (sinB * cosphi - sinA * cosB * sinphi) +
-              circleY * cosA * cosB;
-            const z = 5 + cosA * circleX * sinphi + circleY * sinA;
+            const x = spunX;
+            const y = -spunZ * sinTilt;
+            const z = 7 + spunZ * cosTilt;
             const inverseZ = 1 / z;
 
-            const xp = Math.floor(width / 2 + 30 * inverseZ * x);
-            const yp = Math.floor(height / 2 - 15 * inverseZ * y);
+            const xp = Math.floor(width / 2 + 58 * inverseZ * x);
+            const yp = Math.floor(height / 2 - 31 * inverseZ * y);
             const index = xp + width * yp;
-
-            const luminance =
-              cosphi * costheta * sinB -
-              cosA * costheta * sinphi -
-              sinA * sintheta +
-              cosB * (cosA * sintheta - costheta * sinA * sinphi);
+            const radialShade = (radius - 1.65) / (3.15 - 1.65);
+            const depthShade = 0.5 + 0.5 * Math.sin(theta + spin);
+            const luminance = radialShade * 0.35 + depthShade * 0.65;
 
             if (
               yp >= 0 &&
@@ -389,11 +87,16 @@
               inverseZ > zBuffer[index]
             ) {
               zBuffer[index] = inverseZ;
-              const charIndex = Math.max(
-                0,
-                Math.min(chars.length - 1, Math.floor(luminance * 8))
-              );
-              buffer[index] = chars[charIndex];
+              buffer[index] =
+                chars[
+                  Math.max(
+                    0,
+                    Math.min(
+                      chars.length - 1,
+                      Math.floor(luminance * (chars.length - 1))
+                    )
+                  )
+                ];
             }
           }
         }
@@ -406,38 +109,13 @@
         output.textContent = frame;
       }
 
-      function tick(now) {
-        if (!paused) {
-          renderFrame();
-          const speedValue = Number(speed.value) / 100;
-          angleA += 0.01 + speedValue * 0.08;
-          angleB += 0.006 + speedValue * 0.045;
-          frames += 1;
-        }
-
-        if (now - lastFpsAt >= 500) {
-          const fps = Math.round((frames * 1000) / (now - lastFpsAt));
-          status.textContent = paused ? "paused" : `rendering at ${fps} fps`;
-          frames = 0;
-          lastFpsAt = now;
-        }
-
+      function tick() {
+        renderFrame();
+        spin += 0.045;
         requestAnimationFrame(tick);
       }
 
-      pause.addEventListener("click", () => {
-        paused = !paused;
-        pause.textContent = paused ? "Resume" : "Pause";
-      });
-
-      reset.addEventListener("click", () => {
-        angleA = 0;
-        angleB = 0;
-        renderFrame();
-      });
-
-      renderFrame();
-      requestAnimationFrame(tick);
+      tick();
     </script>
   </body>
 </html>
