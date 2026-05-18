@@ -46,7 +46,10 @@
       const output = document.querySelector("#ascii");
       const width = 86;
       const height = 38;
+      const tau = Math.PI * 2;
       const chars = ".,-~:;=!*#$@";
+      const innerRadius = 1.85;
+      const outerRadius = 3.25;
       const tilt = 0.34;
       const roll = 0.46;
 
@@ -62,8 +65,8 @@
         const cosRoll = Math.cos(roll);
         const sinRoll = Math.sin(roll);
 
-        for (let radius = 1.85; radius <= 3.25; radius += 0.07) {
-          for (let theta = 0; theta < Math.PI * 2; theta += 0.016) {
+        for (let radius = innerRadius; radius <= outerRadius; radius += 0.07) {
+          for (let theta = 0; theta < tau; theta += 0.016) {
             const localX = radius * Math.cos(theta);
             const localZ = radius * Math.sin(theta);
 
@@ -80,11 +83,31 @@
             const xp = Math.floor(width / 2 + 72 * inverseZ * x);
             const yp = Math.floor(height / 2 - 42 * inverseZ * y);
             const index = xp + width * yp;
-            const radialShade = (radius - 1.85) / (3.25 - 1.85);
+
+            const radialPosition =
+              (radius - innerRadius) / (outerRadius - innerRadius);
+            const segmentPosition = (theta / tau) * 42;
+            const segmentFraction =
+              segmentPosition - Math.floor(segmentPosition);
+            const seam =
+              segmentFraction < 0.08 ||
+              segmentFraction > 0.93 ||
+              radialPosition < 0.1 ||
+              radialPosition > 0.9;
+            const panel =
+              segmentFraction > 0.18 &&
+              segmentFraction < 0.78 &&
+              radialPosition > 0.22 &&
+              radialPosition < 0.78;
+            const radialShade = radialPosition;
             const depthShade = 0.5 + 0.5 * (spunZ / radius);
-            const sweepShade = 0.5 + 0.5 * Math.sin(theta + spin * 2.5);
+            const sweepShade = 0.5 + 0.5 * Math.sin(theta * 6);
             const luminance =
-              radialShade * 0.25 + depthShade * 0.45 + sweepShade * 0.3;
+              radialShade * 0.18 +
+              depthShade * 0.34 +
+              sweepShade * 0.18 +
+              (seam ? 0.24 : 0) +
+              (panel ? 0.18 : -0.05);
 
             if (
               yp >= 0 &&
@@ -118,7 +141,7 @@
 
       function tick() {
         renderFrame();
-        spin += 0.045;
+        spin += 0.06;
         requestAnimationFrame(tick);
       }
 
